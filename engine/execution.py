@@ -96,6 +96,8 @@ def page_test(box,base,opts,progress):
     report=box.run('python','-I','-c',script,json.dumps(dict(opts,base=base)),seconds=145)[1]
     result=json.loads(report)
     result['errors']=[safe_output(v) for v in result.get('errors',[])]
+    if 'visible_text' in result.get('observations',{}):
+        result['observations']['visible_text']=safe_output(result['observations']['visible_text'])[:5000]
     for step in result['steps'][:12]:
         index=int(step['n'])
         data=sp.run(box.command(['head','-c','450000','/tmp/proof-%d.jpg'%index]),capture_output=True,timeout=7,check=True).stdout

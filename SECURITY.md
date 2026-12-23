@@ -9,6 +9,19 @@
 - Temporary container removal, bounded output, token-pattern masking, no host GitHub credential injection, and no secret arguments stored in review configuration.
 - SQLite persistence, parameterized statements, and tests for invalid custom runtime and off-host browser paths.
 
+## Local agent review boundary
+
+The optional review pipeline calls installed local Ollama models through the fixed loopback API;
+it rejects cloud model tags, redirects, environment proxies, and hosted-user agent requests.
+No agent receives a shell, repository write access, GitHub tokens, Docker credentials, arbitrary
+URLs, or command-execution tools. Repository diffs and page text are untrusted inputs. The
+model proposes hypotheses and selects bounded IDs from observed base metrics. The controller
+validates identifiers and computes comparison outcomes itself, then renders evidence from
+actual measurements. Unknown or ambiguous labels cannot be marked as passed. Full visible
+page text is temporary and removed before storing the run; only selected evidence remains.
+Local-model errors are reported as unavailable. Any local model or inference server must be
+trusted by the workstation owner. Model outputs cannot approve or merge a PR.
+
 ## Runtime vulnerability scans
 
 Docker Scout high/critical scan on December 22, 2026. The previous Python test image returned 13 high/critical findings. Refreshed minimal Alpine images and removal of the unused Node package manager reduced the selected non-browser profiles to zero high/critical findings at scan time. The default browser image now uses Alpine Chromium and a minimal CDP evidence collector. The previously flagged Debian browser image is no longer a built-in profile.

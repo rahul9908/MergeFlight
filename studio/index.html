@@ -22,6 +22,7 @@
  <div class="hero"><div class="grow"><div class="trail" id="liveRepo"></div><h1 id="liveTitle"></h1></div><button id="cancel">Stop run</button></div>
  <div class="monitor card">
   <div class="monitorHead"><h2>Live execution</h2><span id="liveTime" class="tiny"></span></div>
+  <div id="liveAgents" class="agentStrip" hidden></div>
   <div id="liveFlow" class="executionFlow"></div>
   <div id="liveLanes" class="liveLanes"></div>
   <div class="monitorFoot"><h2>Activity</h2><div id="liveActivity"></div></div>
@@ -65,12 +66,13 @@
 <div class="switch" id="switch"><button data-view="base">Base</button><button data-view="head" class="active">PR</button><button data-view="both"><i data-i="split"></i>Compare</button></div>
 <button id="expand" class="plain square" aria-label="Expand evidence"><i data-i="expand"></i></button></div>
 <div id="executionStrip" class="executionFlow" hidden></div>
+<div id="agentStrip" class="agentStrip" hidden></div>
 <div id="stage"></div>
 <div id="transport"><button class="play" id="play" aria-label="Play evidence"><i data-i="play"></i></button><button class="plain square" id="prev" aria-label="Previous action"><i data-i="prev"></i></button><div id="scrub"></div><button class="plain square" id="next" aria-label="Next action"><i data-i="next"></i></button><span id="position"></span></div>
 <div id="caption"></div>
 
 </div>
-<div class="card bottom"><div id="tabs"><button class="selected" data-tab="diff">Changes</button><button data-tab="notes">Description</button><button data-tab="steps">Activity</button><button data-tab="requests">Network</button></div><div id="content"></div></div>
+<div class="card bottom"><div id="tabs"><button class="selected" data-tab="diff">Changes</button><button data-tab="agents" hidden>AI review</button><button data-tab="notes">Description</button><button data-tab="steps">Activity</button><button data-tab="requests">Network</button></div><div id="content"></div></div>
 </article>
 <aside>
 <div class="card checkCard"><div class="checkHeader"><h2 id="checksTitle">Checks</h2><span id="fraction" hidden></span></div>

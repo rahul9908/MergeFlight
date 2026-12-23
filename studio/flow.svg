@@ -1,12 +1,20 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1400" height="760" viewBox="0 0 1400 760" role="img" aria-labelledby="title desc">
-<title id="title">MergeFlight review workflow</title><desc id="desc">A GitHub pull request is resolved to its base and head commits. Each commit executes in a separate temporary container. Local evidence is compared and stored.</desc>
+<title id="title">MergeFlight review workflow</title><desc id="desc">Select pinned commits, optionally inspect the diff with a local model, execute both revisions in disposable sandboxes, optionally select and compare observed metrics, then review the evidence.</desc>
 <rect width="1400" height="760" fill="#f7f8fa"/>
-<g font-family="Segoe UI,Arial,sans-serif" fill="#202832"><text x="65" y="80" font-size="26" font-weight="700">MergeFlight</text><text x="65" y="150" font-size="42" font-weight="650">Pull request verification</text>
-<g fill="#fff" stroke="#d1d8e1" stroke-width="2"><rect x="65" y="310" width="310" height="160" rx="6"/><rect x="510" y="220" width="360" height="145" rx="6"/><rect x="510" y="415" width="360" height="145" rx="6"/><rect x="1010" y="310" width="325" height="160" rx="6"/></g>
-<g font-size="15" fill="#5e6875" font-weight="600"><text x="92" y="359">GITHUB</text><text x="537" y="264">BASE COMMIT</text><text x="537" y="459">PULL REQUEST COMMIT</text><text x="1038" y="359">REVIEW</text></g>
-<g font-size="27" font-weight="650"><text x="92" y="400">Select PR</text><text x="537" y="304">Temporary sandbox</text><text x="537" y="499">Temporary sandbox</text><text x="1038" y="400">Compare results</text></g>
-<g font-size="18" fill="#5e6875"><text x="92" y="434">Approve pinned commits</text><text x="537" y="338">Run selected checks</text><text x="537" y="533">Run selected checks</text><text x="1038" y="434">Logs and evidence</text></g>
-<g stroke="#254e9f" fill="none" stroke-width="2.5" marker-end="url(#a)"><path d="M375 390H435V292H500"/><path d="M375 390H435V487H500"/><path d="M870 292H944V390H1000"/><path d="M870 487H944V390H1000"/></g>
-<rect x="65" y="635" width="1270" height="73" fill="#edf0f4" stroke="#d1d8e1" rx="4"/><text x="88" y="679" font-size="22" font-weight="600">Containers expire and are removed. Review evidence is saved locally.</text></g>
-<defs><marker id="a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#254e9f"/></marker></defs>
+<g font-family="Segoe UI,Arial,sans-serif" fill="#202832">
+<text x="65" y="80" font-size="26" font-weight="700">MergeFlight</text><text x="65" y="150" font-size="42" font-weight="650">Pull request verification</text>
+<g fill="#fff" stroke="#d1d8e1" stroke-width="2">
+<rect x="65" y="317" width="235" height="126" rx="6"/>
+<rect x="351" y="317" width="237" height="126" rx="6" stroke="#9ebbe0"/>
+<rect x="651" y="231" width="244" height="125" rx="6"/>
+<rect x="651" y="411" width="244" height="125" rx="6"/>
+<rect x="952" y="232" width="245" height="126" rx="6" stroke="#9ebbe0"/>
+<rect x="952" y="412" width="245" height="126" rx="6" stroke="#9ebbe0"/>
+</g>
+<g font-size="15" font-weight="650" fill="#5e6875"><text x="85" y="344">GITHUB</text><text x="371" y="344" fill="#254e9f">LOCAL AI · OPTIONAL</text><text x="671" y="258">BASE COMMIT</text><text x="671" y="438">PR COMMIT</text><text x="972" y="259" fill="#254e9f">LOCAL AI · OPTIONAL</text><text x="972" y="439" fill="#254e9f">LOCAL AI · OPTIONAL</text></g>
+<g font-size="23" font-weight="650"><text x="85" y="379">Select PR</text><text x="371" y="379">Code reviewer</text><text x="671" y="292">Base sandbox</text><text x="671" y="472">PR sandbox</text><text x="972" y="294">Check planner</text><text x="972" y="474">Evidence reviewer</text></g>
+<g font-size="16" fill="#5e6875"><text x="85" y="408">Pinned commits</text><text x="371" y="408">Identify risk</text><text x="671" y="323">Run approved checks</text><text x="671" y="503">Run approved checks</text><text x="972" y="325">Select observed metrics</text><text x="972" y="505">Surface measured results</text></g>
+<g stroke="#254e9f" fill="none" stroke-width="2.5" marker-end="url(#a)"><path d="M300 380H341"/><path d="M588 380H620V293H641"/><path d="M620 380V473H641"/><path d="M895 293H942"/><path d="M895 473H924V293H942"/><path d="M1074 358V402"/><path d="M1197 475H1250V590H1074"/></g>
+<rect x="65" y="610" width="1270" height="85" fill="#edf0f4" stroke="#d1d8e1" rx="4"/><text x="88" y="660" font-size="23" font-weight="600">Review verified results and browser evidence before merging. Temporary containers are removed.</text>
+</g><defs><marker id="a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#254e9f"/></marker></defs>
 </svg>

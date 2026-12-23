@@ -9,6 +9,7 @@ from engine.execution import run_pair,IMAGES,CUSTOM,runtime_audit,audit_current
 from engine.verdicts import summary,claims
 from engine.store import RunStore,default_directory
 from engine.safety import safe_output
+from engine.agents import AgentReview, local_models
 from review import docker_cmd
 
 ROOT=Path(__file__).resolve().parent
@@ -102,7 +103,8 @@ class Desk:
         with self.lock:
             if len(self.plans)>=12:self.plans.pop(next(iter(self.plans)))
             self.plans[key]=meta
-        return {'plan':key,'meta':meta,'claims':claims(meta)}
+        return {'plan':key,'meta':meta,'claims':claims(meta),
+                'agentModels':local_models() if self.credential is None else []}
 
     def start(self,data):
         with self.lock:
@@ -110,6 +112,11 @@ class Desk:
             meta=self.plans.get(data.get('plan'))
             if not meta:raise ValueError('Load the latest PR before starting.')
             opts=validate(data.get('profile'),data,meta)
+            agent_model=data.get('agentModel','')
+            if agent_model:
+                if self.credential is not None or not isinstance(agent_model,str) or agent_model not in local_models():
+                    raise ValueError('Choose an installed local Ollama model or turn review agents off.')
+                opts['agent_model']=agent_model
             if self.credential is not None and opts['profile'] in ('custom','custom-browser'):
                 raise ValueError('This hosted worker permits only its approved non-browser runtime profiles.')
             if data.get('approve') is not True:raise ValueError('Review the two commit IDs and approve the plan.')
@@ -122,6 +129,10 @@ class Desk:
             self.job={'active':True,'id':key,'title':meta['title'],'repo':meta['repo'],'url':meta['url'],
                       'number':meta['number'],'profile':opts['profile'],'events':[],'step':'Validating pinned commits','error':'',
                       'lanes':{side:{'sha':meta[side],'phase':'waiting','message':'Waiting for commits','logs':'','security':{},'trace':[[0,'Waiting for pinned commit']]} for side in ('base','head')}}
+            if opts.get('agent_model'):
+                self.job['agents']={'model':opts['agent_model'],'stages':[
+                    {'name':name,'status':'pending','detail':''}
+                    for name in ('Code reviewer','Check planner','Evidence reviewer')],'checks':[]}
             self.worker=threading.Thread(target=self._execute,args=(key,meta,opts),daemon=True)
             try:self.worker.start()
             except BaseException:
@@ -149,16 +160,30 @@ class Desk:
                     verified=sum(bool(v) for v in fields['security'].values())
                     lane['trace'].append([round(time.monotonic()-start,1),f'{verified} isolation controls verified'])
                 lane.update(fields)
+        def update_agents(report):
+            if self.stop.is_set():raise RuntimeError('Review cancelled')
+            with self.lock:self.job['agents']=copy.deepcopy(report)
+        agents=AgentReview(opts['agent_model'],update_agents) if opts.get('agent_model') else None
         try:
             with tempfile.TemporaryDirectory(prefix='prstudio-') as directory:
                 notify('Fetching both GitHub commits')
                 repo=fetch(meta,directory,self.credential)
+                if agents:
+                    notify('AI code reviewer analyzing the PR')
+                    agents.inspect(meta,repo)
                 report=run_pair(repo,meta,opts,notify,register,update,self.worker_context,self.credential is not None)
             notify('Containers removed')
+            approved_checks=summary(meta,opts,report)
+            if agents:
+                notify('AI agents evaluating observed evidence')
+                agents.evaluate(report,approved_checks)
+                notify("AI evidence review finished")
             stored_opts={k:v for k,v in opts.items() if k!='args'}
             run={'id':key,'meta':meta,'options':stored_opts,'result':report,
-                 'checks':summary(meta,opts,report),'at':CLOCK(),'events':copy.deepcopy(self.job['events']),
+                 'checks':approved_checks,'at':CLOCK(),'events':copy.deepcopy(self.job['events']),
                  'execution':copy.deepcopy(self.job['lanes'])}
+            if agents:
+                run['agents']=copy.deepcopy(agents.report)
             with self.lock:
                 if self.stop.is_set():raise RuntimeError('Cancelled')
                 self.store.insert(run)

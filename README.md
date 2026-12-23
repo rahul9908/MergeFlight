@@ -2,7 +2,7 @@
 
 **Public beta · Run pull requests in disposable local sandboxes before you merge.**
 
-[Download the latest beta](https://github.com/rahul9908/MergeFlight/releases) · [Try the real demo pull request](https://github.com/rahul9908/mergeflight-pipeline-demo/pull/1)
+[Download the latest beta](https://github.com/rahul9908/MergeFlight/releases) · [Try the real demo pull request](https://github.com/rahul9908/mergeflight-revenue-demo/pull/1)
 
 
 Local GitHub pull-request verification workspace. Start with a real repository or PR URL. The application contains no bundled repositories, recordings or seeded reviews.
@@ -12,6 +12,29 @@ Local GitHub pull-request verification workspace. Start with a real repository o
 Requirements are Python 3.10+, Git, GitHub CLI for authenticated access, and Docker Desktop in Linux-container mode. On Windows, **Install prerequisites.cmd** optionally installs missing tools using Windows Package Manager. Double-click **Start MergeFlight.cmd** to check tools, offer GitHub web sign-in, prepare missing runtime images and open the workspace. On macOS/Linux, install the same prerequisites and run `python3 bootstrap.py --open`. Use `python bootstrap.py --doctor` for a readiness check.
 
 Paste a PR URL or browse accessible repositories. Select a profile, approve the pinned base and head commits, and run. Compare the results or export the report. Completed reviews are stored locally in SQLite, under the OS user's local MergeProof application-data directory. Run history can be cleared in the UI. To select another storage location, start with `--data-dir PATH`.
+
+## Local AI review agents
+
+An optional three-stage review pipeline uses an installed local Ollama model. Install and start
+[Ollama](https://docs.ollama.com/quickstart), then download a local model if needed (for example,
+`ollama pull mistral`). When at least one local model is installed, the review configuration
+offers an AI review agents selector. Choose a model or turn agents off. Set
+`MERGEFLIGHT_OLLAMA_MODEL` to prefer a particular installed model.
+
+- **Code reviewer** reads bounded diffs and small changed source files from the pinned commits
+  and identifies a regression hypothesis and test scenario.
+- **Check planner** receives the approved check results and candidate metric labels from the
+  original browser capture. It selects up to three proposed stability checks. MergeFlight
+  compares the measured values in both captures using exact, unique labels; ambiguous or absent
+  measurements are unverified. Non-browser profiles still execute their configured test suite
+  and provide the results to the agents.
+- **Evidence reviewer** selects consequential measured findings and a constrained next action.
+  MergeFlight renders the exact recorded results and a corresponding recommendation.
+
+The review includes live agent status, an AI review tab and an exportable report. Model hypotheses
+and proposed invariants are advisory. Review changes in context and use CI to test the final
+merge candidate. Local model failure or invalid response leaves the existing sandbox checks intact.
+No model is bundled, and the optional hosted gateway does not offer local inference on shared workers.
 
 ## Runtime profiles
 

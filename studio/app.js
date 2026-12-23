@@ -49,7 +49,7 @@ function checks(){
 async function load(id){
  try{
   stop();run=await api('run',{id});$('empty').hidden=true;$('historyPage').hidden=true;$('live').hidden=true;$('workspace').hidden=false;$('new').disabled=false;$('history').disabled=false;selectNav('history');
-  const m=run.meta,c=run.checks;view='both';tab='diff';idx=0;focus=0;
+  const m=run.meta,c=run.checks;view='both';tab=run.agents?'agents':'diff';idx=0;focus=0;
   $('title').textContent=m.title;$('pr').textContent='PR #'+m.number;$('repo').textContent=m.repo;
   $('repo').href=m.url.split('/pull/')[0];$('pr').href=m.url;$('record').textContent='Run';
   $('branch').innerHTML=ico('branch')+'<code>'+esc(m.baseRef)+'</code>'+ico('arrow')+'<code>'+esc(m.headRef)+'</code>';
@@ -66,6 +66,8 @@ async function load(id){
   $('executionStrip').hidden=!run.execution;
   if(run.execution)$('executionStrip').innerHTML=flowMarkup(run.execution);
   renderIsolation(run.result.security,run.result.audit);
+  renderAgentStrip('agentStrip',run.agents);
+  document.querySelector('[data-tab="agents"]').hidden=!run.agents;
   document.querySelector('.runMeta').open=matchMedia('(min-width:821px)').matches;
   $('isolation').open=matchMedia('(min-width:821px)').matches;
   checks();render();window.scrollTo(0,0);
@@ -147,7 +149,8 @@ function drawTab(){
   const previous=new Map([...c.querySelectorAll('details[data-file]')].map(el=>[el.dataset.file,el.open]));
   c.innerHTML=(m.total>m.files.length?'<div class="warn">Showing the first '+m.files.length+' of '+m.total+' files.</div>':'')+
     m.files.map((f,i)=>'<details data-file="'+esc(f.path)+'" '+((previous.has(f.path)?previous.get(f.path):i===0)?'open':'')+'><summary><span class="pathName">'+esc(f.path)+'</span><span class="add">+'+f.added+'</span> <span class="remove">−'+f.removed+'</span></summary>'+diffMarkup(f.diff)+'</details>').join('');
- }else if(tab==='notes'){c.innerHTML='<pre>'+esc(m.body||'No description')+'</pre>'}
+ }else if(tab==='agents'){c.innerHTML=agentReportMarkup(run.agents)}
+ else if(tab==='notes'){c.innerHTML='<pre>'+esc(m.body||'No description')+'</pre>'}
  else if(tab==='requests'){
   c.innerHTML=(view==='both'?['base','head']:[view]).map(k=>r[k].requests.filter(a=>!a.path.startsWith('/_')).map(a=>'<div class="logLine"><code>'+esc(k)+'</code><b>'+esc(a.method)+'</b><span class="grow">'+esc(a.path)+'</span><code>'+esc(a.status)+'</code></div>').join('')).join('')||'No app requests captured.';
  }else if(frames().length){
@@ -243,10 +246,12 @@ function plan(d,returnTo){
  let choice=m.recommendation?.profile||'inventory';
  if(!list.includes(choice))choice='inventory';
  if(run&&run.meta.url===m.url&&list.includes(run.options.profile))choice=run.options.profile;
- const display=d.claims.slice(0,4);
- popup('Configure review','<div class="overline">'+esc(m.repo)+' · #'+m.number+'</div><h2>'+esc(m.title)+'</h2><div class="planRefs"><div><small>BASE</small><code>'+esc(clip(m.base))+'</code></div><i>'+ico('arrow')+'</i><div><small>PR</small><code>'+esc(clip(m.head))+'</code></div></div><details class="planDetails"><summary>Review commits and changes</summary><div class="box"><code>Base &nbsp; '+esc(m.base)+'<br>PR &nbsp;&nbsp;&nbsp; '+esc(m.head)+'</code></div><ul>'+display.map(t=>'<li>'+esc(t)+'</li>').join('')+'</ul><a href="'+esc(m.url)+'/files" target="_blank" rel="noopener noreferrer">View GitHub diff</a></details><label for="profile">Test profile</label><select id="profile">'+list.map(k=>'<option value="'+k+'">'+esc(profiles[k])+'</option>').join('')+'</select><div id="profileInfo"></div><div class="warn">Two temporary, offline containers. Review the source before running code.</div><div class="row end"><button id="back">Back</button><button class="primary" id="approve">Approve &amp; run</button></div>');
+ const display=d.claims.slice(0,4), models=d.agentModels||[];
+ const agentUI=hostedMode?'':'<label for="agentModel">AI review agents</label><select id="agentModel"><option value="">Off</option>'+models.map(name=>'<option value="'+esc(name)+'">'+esc(name)+' · local</option>').join('')+'</select><p class="agentTip">'+(models.length?'Three review roles run locally through Ollama.':'Install a local Ollama model to enable agents.')+'</p>';
+ popup('Configure review','<div class="overline">'+esc(m.repo)+' · #'+m.number+'</div><h2>'+esc(m.title)+'</h2><div class="planRefs"><div><small>BASE</small><code>'+esc(clip(m.base))+'</code></div><i>'+ico('arrow')+'</i><div><small>PR</small><code>'+esc(clip(m.head))+'</code></div></div><details class="planDetails"><summary>Review commits and changes</summary><div class="box"><code>Base &nbsp; '+esc(m.base)+'<br>PR &nbsp;&nbsp;&nbsp; '+esc(m.head)+'</code></div><ul>'+display.map(t=>'<li>'+esc(t)+'</li>').join('')+'</ul><a href="'+esc(m.url)+'/files" target="_blank" rel="noopener noreferrer">View GitHub diff</a></details><label for="profile">Test profile</label><select id="profile">'+list.map(k=>'<option value="'+k+'">'+esc(profiles[k])+'</option>').join('')+'</select><div id="profileInfo"></div>'+agentUI+'<div class="warn">Two temporary, offline containers. Review the source before running code.</div><div class="row end"><button id="back">Back</button><button class="primary" id="approve">Approve &amp; run</button></div>');
  const explanations={inventory:'File inventory only.',pytest:'Requires project dependencies in the prepared image.',unittest:'Discovers Python unit tests.',node:'Runs the built-in Node test runner.',source:'Syntax check only.',browser:'Checks visible text on a static site.',custom:'Use a locally installed trusted image.','custom-browser':'Launch the app on port 3000 and capture Chromium evidence from a prepared image.'};
  $('profile').value=choice;
+ if($('agentModel'))$('agentModel').value=run?.meta.url===m.url&&models.includes(run.options.agent_model)?run.options.agent_model:(models[0]||'');
  const setup=()=>{
   const k=$('profile').value;
   const custom=k==='custom'||k==='custom-browser',browser=k==='browser'||k==='custom-browser';
@@ -262,7 +267,7 @@ function plan(d,returnTo){
  setup();$('profile').onchange=setup;$('back').onclick=returnTo||(()=>{modal.close();showHome()});
  $('approve').onclick=async()=>{
   $('approve').disabled=true;
-  try{const info=await api('start',{plan:d.plan,profile:$('profile').value,approve:true,path:$('path')?.value,text:$('text')?.value,selector:$('selector')?.value,image:$('image')?.value,command:$('command')?.value});modal.close();watch(info.id)}
+  try{const info=await api('start',{plan:d.plan,profile:$('profile').value,approve:true,path:$('path')?.value,text:$('text')?.value,selector:$('selector')?.value,image:$('image')?.value,command:$('command')?.value,agentModel:$('agentModel')?.value||''});modal.close();watch(info.id)}
   catch(e){fail(e)}
  };
 }
@@ -282,6 +287,23 @@ function renderIsolation(security,audit){
  $('isolationTitle').textContent='Isolation · '+all.filter(([k,v])=>v&&security.head?.[k]).length+' checks verified';
  $('isolationChecks').innerHTML=all.map(([k,v])=>'<div>'+dot(v&&security.head?.[k]?'passed':'failed')+esc(names[k]||k)+'</div>').join('')+'<div class="runtimeAudit">'+(audit?'Runtime scan: '+esc(audit.critical)+' critical, '+esc(audit.high)+' high findings':'Runtime scan: no matching image report')+'</div>';
 }
+function renderAgentStrip(id,report){
+ const target=$(id);target.hidden=!report;if(!report)return;
+ const names={pending:'Waiting',running:'Working',complete:'Complete',unavailable:'Unavailable'};
+ const checks=report.checks||[],failed=checks.filter(c=>c.status==='failed').length;
+ const count=checks.length?' · '+checks.length+' additional check'+(checks.length===1?'':'s')+(failed?' · '+failed+' failed':''):'';
+ target.innerHTML='<div class="agentStripTitle"><b>Review agents</b><span>'+esc(report.model)+' · local'+esc(count)+'</span></div><div class="agentStages">'+report.stages.map(stage=>'<div class="agentStage"><b>'+esc(stage.name)+'</b><span class="agentState '+esc(stage.status)+'">'+esc(names[stage.status]||stage.status)+'</span></div>').join('')+'</div>';
+}
+function agentReportMarkup(report){
+ if(!report)return '<p class="diffEmpty">AI review was not enabled for this run.</p>';
+ const checks=report.checks||[],risk=report.risk;
+ const statusRows=checks.map(c=>'<tr><td>'+esc(c.label)+'</td><td>'+esc(c.base??'—')+'</td><td>'+esc(c.head??'—')+'</td><td class="agentResult '+esc(c.status)+'">'+esc(labels[c.status]||c.status)+'</td></tr>').join('');
+ const section=(title,value)=>value?'<div class="agentText"><h3>'+title+'</h3><p>'+esc(value)+'</p></div>':'';
+ return '<div class="agentReport">'+(risk?section('Code reviewer · hypothesis'+(risk.file?' · '+esc(risk.file):''),risk.risk)+section('Scenario to verify',risk.scenario):'')+section('Check planner',report.plan)+
+ (checks.length?'<div class="agentText"><h3>Additional evidence checks</h3><table class="agentChecks"><thead><tr><th>Visible label</th><th>Base</th><th>PR</th><th>Result</th></tr></thead><tbody>'+statusRows+'</tbody></table><p class="tiny">Agent-suggested stability checks, evaluated against captured browser text. Changed values may be intentional.</p></div>':'<p class="tiny">No additional browser assertions were verified.</p>')+
+ section('Evidence reviewer',report.finding)+section('Suggested next step',report.next_step)+
+ '<p class="tiny">Model assessment is advisory. Review the observed checks before merging.</p></div>';
+}
 function renderLive(job){
  $('empty').hidden=true;$('workspace').hidden=true;$('historyPage').hidden=true;$('live').hidden=false;selectNav('history');
  $('new').disabled=job.active;$('history').disabled=job.active;
@@ -289,6 +311,7 @@ function renderLive(job){
  $('liveTitle').textContent=job.title;
  $('liveTime').textContent=job.elapsed.toFixed(1)+'s';
  $('liveFlow').innerHTML=flowMarkup(job.lanes,!!job.error);
+ renderAgentStrip('liveAgents',job.agents);
  if($('liveLanes').dataset.job!==job.id){
   $('liveLanes').dataset.job=job.id;
   $('liveLanes').innerHTML=['base','head'].map(side=>'<section class="liveLane"><div class="laneHeading"><div><h2>'+ (side==='base'?'Base':'Pull request')+'</h2><code id="'+side+'Sha"></code></div><span class="laneState" id="'+side+'State"></span></div><div class="laneProgress" id="'+side+'Progress"></div><div class="laneMessage" id="'+side+'Message"></div><pre class="liveConsole" id="'+side+'Console"></pre></section>').join('');
@@ -355,11 +378,11 @@ $('runtime').onclick=async()=>{
  body.innerHTML=details('GitHub',r.login?'@'+r.login:'Public access only')+details('Docker',r.docker||'Unavailable')+details('Hosts',r.hosts.join(', '))+'<details class="connectionProfiles"><summary>Runtime images</summary>'+Object.keys(profiles).filter(k=>!hostedMode||!['custom','custom-browser'].includes(k)).map(k=>details(profiles[k],['custom','custom-browser'].includes(k)?'Local image':r.images[k]?'Ready':'Image or clean scan required')).join('')+'</details>'+(hostedMode?'<p>GitHub App authorization for this isolated workspace.</p>':'<p>Use the setup launcher to connect or switch GitHub accounts.</p>')+'<div class="row"><button id="browseRuntime">Browse repositories</button><button id="recheck">Refresh</button>'+(hostedMode?'<button id="logout">Sign out</button>':'')+'</div>';
  $('browseRuntime').onclick=browse;$('recheck').onclick=$('runtime').onclick;if($('logout'))$('logout').onclick=async()=>{await api('logout');window.location.assign('/login')};
 };
-$('guide').onclick=()=>popup('How it works','<img src="/flow.svg" alt="GitHub provides two pinned commits. A reviewed plan runs in temporary containers. The report retains the evidence after cleanup."><div class="row end"><a href="/flow.svg" target="_blank" rel="noopener">Open diagram</a></div>',true);
+$('guide').onclick=()=>popup('How it works','<img src="/flow.svg" alt="GitHub provides two pinned commits. Optional local agents inspect changed code and select evidence checks. Temporary containers execute the approved plan and the report retains the results."><div class="row end"><a href="/flow.svg" target="_blank" rel="noopener">Open diagram</a></div>',true);
 $('export').onclick=()=>{
  const clean=x=>String(x).replace(/[\r\n]+/g,' ').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/([!\x60\[\]*_\\])/g,'\\$1');
  const controls=run.result.security?['## Container isolation',...Object.entries(run.result.security.base||{}).map(([key,value])=>'- '+clean(key.replaceAll('_',' '))+': '+(value&&run.result.security.head?.[key]?'verified on both containers':'unverified'))]:[];
- const text=['# '+clean(run.meta.title),run.meta.url,'Base '+run.meta.base,'PR '+run.meta.head,'Run '+run.at,...run.checks.map(t=>'**'+labels[t.status]+'** · '+clean(t.title)+'\n\n'+clean(t.detail)),...controls].join('\n\n');
+ const text=['# '+clean(run.meta.title),run.meta.url,'Base '+run.meta.base,'PR '+run.meta.head,'Run '+run.at,...run.checks.map(t=>'**'+labels[t.status]+'** · '+clean(t.title)+'\n\n'+clean(t.detail)),...controls,...(run.agents?['## Local AI review · '+clean(run.agents.model),...run.agents.stages.map(s=>clean(s.name)+' · '+clean(s.status)+' — '+clean(s.detail)),...run.agents.checks.map(c=>clean(c.label)+' · Base '+clean(c.base??'—')+' · PR '+clean(c.head??'—')+' · '+clean(c.status)),'Suggested next step: '+clean(run.agents.next_step||'Unavailable')]:[])].join('\n\n');
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:'text/markdown'}));a.download='review-'+run.meta.number+'-'+clip(run.meta.head)+'.md';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000);
 };
 $('expand').onclick=()=>popup('Review evidence','<div class="fleximg">'+$('stage').innerHTML+'</div>',true);

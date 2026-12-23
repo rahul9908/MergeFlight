@@ -18,3 +18,19 @@ Fresh installations and the full browser sandbox demo have also passed GitHub-ho
 Real public demo PR: https://github.com/rahul9908/mergeflight-pipeline-demo/pull/1. Base displayed Revenue aggregation; PR omitted it. Both containers cleaned up and eight isolation controls were verified. Browser replay now pairs matching visible-text checks independent of pass/fail labels.
 
 Independent CI: Windows and Linux unit tests, fresh browser runtime build, a real pull request regression, evidence capture and cleanup all passed in [the previous verification run](https://github.com/rahul9908/mergeflight-review/actions/runs/51250432264).
+
+## Agent-assisted beta verification
+
+- All eighteen automated tests passed, including structured model output validation, cloud-tag
+  exclusion, unknown/duplicate candidate rejection, ambiguous labels, model failure and temporary
+  browser-text disposal.
+- Live, end-to-end local inference with Mistral through Ollama on the synthetic
+  [revenue reconciliation PR](https://github.com/rahul9908/mergeflight-revenue-demo/pull/1).
+  All three review roles completed. The planner selected billed revenue, cash collected and
+  unreconciled variance. The sandbox comparison observed $128,450 → $176,450, $128,450 → $128,450,
+  and $0 → $48,000 respectively. The configured text check and two additional stability
+  checks failed; cash collected passed. Eight container controls were verified, the containers
+  were removed, and full visible page text was absent from persisted history.
+- Model-generated hypotheses and proposed stability checks are advisory; evidence findings
+  are formatted from independently measured results. Hosted agents remain disabled pending
+  dedicated inference and worker provisioning.

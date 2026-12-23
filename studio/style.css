@@ -282,3 +282,21 @@ form.row button{min-height:36px}
 .loginPanel p{margin:11px 0 21px;color:var(--dim)}
 .signinButton{display:inline-flex;padding:10px 15px;background:var(--dark);color:white;border-radius:5px;font-weight:600}
 .recommendation{color:var(--ink)!important;font-weight:500}
+.agentStrip{padding:12px 14px;border-bottom:1px solid var(--line);background:#f7f9fc}
+.agentStripTitle{display:flex;justify-content:space-between;align-items:center;font-size:12px;margin-bottom:9px;color:var(--dim)}
+.agentStripTitle b{font-weight:650;color:var(--ink)}
+.agentStages{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.agentStage{border:1px solid #dce3ec;border-radius:5px;background:white;padding:8px 10px;display:flex;justify-content:space-between;align-items:center;gap:5px;font-size:12px}
+.agentStage b{font-weight:600;overflow-wrap:anywhere}
+.agentState{white-space:nowrap;color:#6a7787;font-size:11px}
+.agentState.running{color:#135fbd;font-weight:650}.agentState.complete{color:#197249}.agentState.unavailable{color:#a26025}
+.agentTip{margin:6px 0 10px!important;font-size:12px!important;color:var(--dim)}
+.agentReport{padding:12px 15px;color:var(--ink)}
+.agentText{margin:0 0 13px}.agentText h3{font-size:13px;margin:0 0 6px;font-weight:650}
+.agentText p{font-size:13px;line-height:1.5;margin:0;overflow-wrap:anywhere}
+.agentChecks{width:100%;border-collapse:collapse;font-size:12px;table-layout:fixed}
+.agentChecks td,.agentChecks th{padding:8px 7px;text-align:left;overflow-wrap:anywhere}
+.agentChecks th{background:#f4f6f9;color:var(--dim)}.agentChecks td{border-bottom:1px solid var(--line)}
+.agentResult.passed{color:#197249}.agentResult.failed{color:#b33146;font-weight:650}.agentResult.unverified{color:var(--dim)}
+.agentReport .tiny{margin-top:8px}
+@media(max-width:600px){.agentStages{grid-template-columns:1fr}.agentStage{padding:7px 9px}.agentStripTitle{flex-wrap:wrap;gap:5px}}

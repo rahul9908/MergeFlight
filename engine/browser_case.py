@@ -35,9 +35,14 @@ def static():
         expect(page.locator('body')).to_contain_text(cfg['text'],timeout=5000,use_inner_text=True)
     except AssertionError:
         results['matched']=False
+        if cfg.get('agent_model'):
+            results['visible_text']=page.locator('body').inner_text()[:5000]
         capture('Expected text was missing','browser')
         return
+    results['matched']=True
     results['browser']=cfg['text']
+    if cfg.get('agent_model'):
+        results['visible_text']=page.locator('body').inner_text()[:5000]
     capture('Check visible text','browser')
 
 

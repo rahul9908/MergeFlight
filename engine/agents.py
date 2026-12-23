@@ -56,6 +56,7 @@ STRING = {"type": "string"}
 REVIEW_SCHEMA = schema({"file": STRING, "risk": STRING, "scenario": STRING})
 PLAN_SCHEMA = schema({"candidate_ids": {"type": "array", "items": {"type": "integer"}},
                       "reason": STRING})
+SUITE_PLAN_SCHEMA = schema({"reason": STRING})
 NEXT_ACTIONS = ("investigate_change", "add_regression_test", "confirm_intended_change", "rerun_unverified")
 EVIDENCE_SCHEMA = schema({"finding_ids": {"type": "array", "items": {"type": "integer"}},
                           "next_action": {"type": "string", "enum": list(NEXT_ACTIONS)}})
@@ -230,6 +231,14 @@ class AgentReview:
                      "detail": bounded(x["detail"], 250)} for x in checks[:10]]
 
         def plan():
+            if not options:
+                answer=self.complete(self.model, ROLES[1],
+                    "Review the actual checks and risk hypothesis. Suggest one concrete additional test "
+                    "scenario for a human or future CI run. No browser metrics are available. "
+                    "Do not claim that the suggested test ran. Use one brief sentence.",
+                    {"risk":self.report.get("risk",{}),"approved_checks":observed},SUITE_PLAN_SCHEMA)
+                self.report["plan"]=bounded(answer["reason"],220)
+                return self.report["plan"]
             answer = self.complete(self.model, ROLES[1],
                 "Choose zero to three candidate IDs that test the identified risk. "
                 "Candidate values come from the base browser only. Choose the most relevant labels "

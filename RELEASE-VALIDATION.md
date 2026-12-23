@@ -21,7 +21,7 @@ Independent CI: Windows and Linux unit tests, fresh browser runtime build, a rea
 
 ## Agent-assisted beta verification
 
-- All eighteen automated tests passed, including structured model output validation, cloud-tag
+- All twenty automated tests passed, including structured model output validation, cloud-tag
   exclusion, unknown/duplicate candidate rejection, ambiguous labels, model failure and temporary
   browser-text disposal.
 - Live, end-to-end local inference with Mistral through Ollama on the synthetic
@@ -34,3 +34,8 @@ Independent CI: Windows and Linux unit tests, fresh browser runtime build, a rea
 - Model-generated hypotheses and proposed stability checks are advisory; evidence findings
   are formatted from independently measured results. Hosted agents remain disabled pending
   dedicated inference and worker provisioning.
+
+- Additional real code-only PR validation on [h11 PR #236](https://github.com/python-hyper/h11/pull/236):
+  original suite 78 passing tests, proposed suite 85 passing tests. All three local agent roles
+  completed, no browser assertions were fabricated, and worker isolation passed. The check
+  planner suggested a follow-up test scenario rather than claiming it had been executed.

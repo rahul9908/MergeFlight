@@ -1,3 +1,4 @@
+import tempfile
 import unittest
 from unittest.mock import patch
 
@@ -46,6 +47,17 @@ class AgentTests(unittest.TestCase):
         self.assertNotIn("visible_text", result["head"]["observations"])
         self.assertIn("$128,450 → $176,450", review.report["finding"])
 
+    def test_suite_review_without_browser_metrics(self):
+        answers=iter([{"reason":"Add a fragmented-input regression test"},
+                      {"finding_ids":[1],"next_action":"add_regression_test"}])
+        report=AgentReview("local-model",lambda *_:None,complete=lambda *args:next(answers))
+        report.evaluate({"base":{"summary":"78 passed"},"head":{"summary":"85 passed"}},
+                        [{"title":"Python tests","status":"observed","detail":"78 and 85 passed"}])
+        self.assertEqual(report.report["stages"][1]["status"],"complete")
+        self.assertEqual(report.report["stages"][2]["status"],"complete")
+        self.assertEqual(report.report["checks"],[])
+        self.assertIn("fragmented",report.report["plan"])
+
     def test_invalid_model_response_does_not_break_review(self):
         review = AgentReview("local-model", lambda *_: None,
                              complete=lambda *args: {"file": "unrelated.txt", "risk": "risk", "scenario": "test"})
@@ -63,6 +75,18 @@ class AgentTests(unittest.TestCase):
         self.assertEqual(local_models(), ["local:latest"])
         request.side_effect = OSError("unreachable")
         self.assertEqual(local_models(), [])
+
+    def test_agent_selection_respects_local_and_hosted_boundary(self):
+        from studio import Desk
+        for credential in ("hosted-token-fixture", None):
+            with self.subTest(hosted=bool(credential)), tempfile.TemporaryDirectory() as directory:
+                desk=Desk(directory,credential=credential)
+                desk.plans["plan"]={"title":"test PR"}
+                with patch("studio.local_models",return_value=["local:latest"]):
+                    with self.assertRaisesRegex(ValueError,"installed local Ollama"):
+                        desk.start({"plan":"plan","profile":"inventory","approve":True,
+                                    "agentModel":"local:latest" if credential else "unapproved:latest"})
+                self.assertIsNone(desk.job)
 
     @patch("engine.agents.request")
     def test_chat_never_exposes_tool_calls(self, request):

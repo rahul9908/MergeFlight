@@ -27,7 +27,7 @@ offers an AI review agents selector. Choose a model or turn agents off. Set
   original browser capture. It selects up to three proposed stability checks. MergeFlight
   compares the measured values in both captures using exact, unique labels; ambiguous or absent
   measurements are unverified. Non-browser profiles still execute their configured test suite
-  and provide the results to the agents.
+  and provide the results to the agents. The planner suggests a separate future regression scenario when no numeric browser measurements are available.
 - **Evidence reviewer** selects consequential measured findings and a constrained next action.
   MergeFlight renders the exact recorded results and a corresponding recommendation.
 

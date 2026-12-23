@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="760" viewBox="0 0 1400 760" role="img" aria-labelledby="title desc">
+<title id="title">MergeFlight review workflow</title><desc id="desc">A GitHub pull request is resolved to its base and head commits. Each commit executes in a separate temporary container. Local evidence is compared and stored.</desc>
+<rect width="1400" height="760" fill="#f7f8fa"/>
+<g font-family="Segoe UI,Arial,sans-serif" fill="#202832"><text x="65" y="80" font-size="26" font-weight="700">MergeFlight</text><text x="65" y="150" font-size="42" font-weight="650">Pull request verification</text>
+<g fill="#fff" stroke="#d1d8e1" stroke-width="2"><rect x="65" y="310" width="310" height="160" rx="6"/><rect x="510" y="220" width="360" height="145" rx="6"/><rect x="510" y="415" width="360" height="145" rx="6"/><rect x="1010" y="310" width="325" height="160" rx="6"/></g>
+<g font-size="15" fill="#5e6875" font-weight="600"><text x="92" y="359">GITHUB</text><text x="537" y="264">BASE COMMIT</text><text x="537" y="459">PULL REQUEST COMMIT</text><text x="1038" y="359">REVIEW</text></g>
+<g font-size="27" font-weight="650"><text x="92" y="400">Select PR</text><text x="537" y="304">Temporary sandbox</text><text x="537" y="499">Temporary sandbox</text><text x="1038" y="400">Compare results</text></g>
+<g font-size="18" fill="#5e6875"><text x="92" y="434">Approve pinned commits</text><text x="537" y="338">Run selected checks</text><text x="537" y="533">Run selected checks</text><text x="1038" y="434">Logs and evidence</text></g>
+<g stroke="#254e9f" fill="none" stroke-width="2.5" marker-end="url(#a)"><path d="M375 390H435V292H500"/><path d="M375 390H435V487H500"/><path d="M870 292H944V390H1000"/><path d="M870 487H944V390H1000"/></g>
+<rect x="65" y="635" width="1270" height="73" fill="#edf0f4" stroke="#d1d8e1" rx="4"/><text x="88" y="679" font-size="22" font-weight="600">Containers expire and are removed. Review evidence is saved locally.</text></g>
+<defs><marker id="a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#254e9f"/></marker></defs>
+</svg>

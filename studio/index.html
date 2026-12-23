@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="studio" content="__TOKEN__"><title>MergeFlight · Review workspace</title>
+<link rel="icon" href="/favicon.svg"><link rel="stylesheet" href="/style.css"><script defer src="/app.js"></script></head>
+<body>
+<header class="appSidebar">
+ <div class="bar wrap">
+  <a href="/" class="brand">MergeFlight</a>
+  <button class="primary" id="new"><i data-i="plus"></i>New review</button>
+  <nav aria-label="Workspace navigation">
+   <button id="deskTab" class="current"><i data-i="grid"></i><span>Repositories</span></button>
+   <button id="history"><i data-i="history"></i><span>Run history</span></button>
+   <button id="guide"><i data-i="flow"></i><span>Guide</span></button>
+  </nav>
+  <div class="grow"></div>
+  <button id="runtime" class="plain" aria-label="GitHub connections"><i data-i="github"></i><span id="health">GitHub</span><i data-i="down"></i></button>
+ </div>
+</header>
+<main class="wrap">
+<div id="hint" role="status"></div>
+<section id="live" hidden>
+ <div class="hero"><div class="grow"><div class="trail" id="liveRepo"></div><h1 id="liveTitle"></h1></div><button id="cancel">Stop run</button></div>
+ <div class="monitor card">
+  <div class="monitorHead"><h2>Live execution</h2><span id="liveTime" class="tiny"></span></div>
+  <div id="liveFlow" class="executionFlow"></div>
+  <div id="liveLanes" class="liveLanes"></div>
+  <div class="monitorFoot"><h2>Activity</h2><div id="liveActivity"></div></div>
+  <div id="liveError" class="error" hidden></div>
+ </div>
+</section>
+<section id="empty" hidden>
+ <div class="hero homeHero"><div class="grow"><h1>Repositories</h1></div><button id="homeRefresh" class="plain square" aria-label="Refresh repositories"><i data-i="refresh"></i></button></div>
+ <div class="homeInput">
+  <form id="homeImport" class="row"><label for="homeLink" class="srOnly">GitHub repository or pull request</label><input id="homeLink" type="text" placeholder="Paste a GitHub pull request or repository URL" required autocomplete="off"><button class="primary" type="submit">Open</button></form>
+ </div>
+ <div class="repoSurface">
+  <div class="repositoryHead"><div class="grow"><h2>Recently pushed</h2></div><div id="homeHost"></div><div class="searchField"><i data-i="search"></i><input type="search" id="homeFilter" aria-label="Filter repositories on current page" placeholder="Filter current page"></div></div>
+  <div class="tableScroll">
+   <table class="repoTable"><thead><tr><th scope="col">Repository</th><th scope="col">Language</th><th scope="col">Visibility</th><th scope="col">Updated</th><th scope="col" aria-label="Open"></th></tr></thead><tbody id="homeRows"></tbody></table>
+  </div>
+  <div id="homePages"></div>
+ </div>
+ <div id="homeHealth" class="homeHealth"></div>
+</section>
+<section id="historyPage" hidden>
+ <div class="hero"><div class="grow"><h1>Run history</h1><p class="pageDescription">Completed reviews saved on this device.</p></div><button id="historyClear">Clear history</button></div>
+ <div class="repoSurface">
+ <div class="repositoryHead"><h2 class="grow">Reviews</h2><div class="searchField"><i data-i="search"></i><input type="search" id="historyFilter" aria-label="Filter reviews" placeholder="Filter reviews"></div></div>
+ <div class="tableScroll"><table class="runTable"><thead><tr><th scope="col">Pull request</th><th scope="col">Profile</th><th scope="col">Commit</th><th scope="col">Run date</th><th scope="col" aria-label="Open"></th></tr></thead><tbody id="historyRows"></tbody></table></div>
+ <div id="historyPages"></div>
+ </div>
+</section>
+<section id="workspace" hidden>
+<div class="hero">
+<div class="grow"><div class="trail"><i data-i="github"></i><a id="repo" target="_blank" rel="noopener noreferrer"></a><span>/</span><a id="pr" target="_blank" rel="noopener noreferrer"></a><span class="record" id="record"></span></div>
+<h1 id="title"></h1>
+<div class="sub"><span id="branch"></span><span id="counts"></span></div></div>
+<div class="row actions"><button id="export"><i data-i="download"></i>Report</button><button id="again"><i data-i="refresh"></i>Run again</button></div>
+</div>
+<div class="layout">
+
+<article>
+<div class="card viewer">
+<div class="viewerTop"><h2 id="viewTitle">Browser replay</h2>
+<div class="switch" id="switch"><button data-view="base">Base</button><button data-view="head" class="active">PR</button><button data-view="both"><i data-i="split"></i>Compare</button></div>
+<button id="expand" class="plain square" aria-label="Expand evidence"><i data-i="expand"></i></button></div>
+<div id="executionStrip" class="executionFlow" hidden></div>
+<div id="stage"></div>
+<div id="transport"><button class="play" id="play" aria-label="Play evidence"><i data-i="play"></i></button><button class="plain square" id="prev" aria-label="Previous action"><i data-i="prev"></i></button><div id="scrub"></div><button class="plain square" id="next" aria-label="Next action"><i data-i="next"></i></button><span id="position"></span></div>
+<div id="caption"></div>
+
+</div>
+<div class="card bottom"><div id="tabs"><button class="selected" data-tab="diff">Changes</button><button data-tab="notes">Description</button><button data-tab="steps">Activity</button><button data-tab="requests">Network</button></div><div id="content"></div></div>
+</article>
+<aside>
+<div class="card checkCard"><div class="checkHeader"><h2 id="checksTitle">Checks</h2><span id="fraction" hidden></span></div>
+<div id="legend"></div><div id="segments"></div><div id="checks"></div></div>
+<details class="card compact runMeta"><summary class="checkHeader"><h2>Details</h2><span class="tiny" id="elapsed"></span><i data-i="down"></i></summary><div id="details"></div></details>
+<details id="isolation" class="isolationDetails" hidden><summary id="isolationTitle">Isolation checks</summary><div id="isolationChecks"></div></details>
+</aside>
+</div></section>
+</main>
+<dialog id="modal"><div class="modalHead"><h2 id="modalTitle"></h2><button class="plain square" id="close" aria-label="Close"><i data-i="x"></i></button></div><div id="modalBody"></div></dialog>
+</body></html>

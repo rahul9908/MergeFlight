@@ -41,8 +41,8 @@ jobs:
           with tempfile.TemporaryDirectory() as folder:
               fetch(meta, folder)
               result = run_pair(folder, meta, {'profile':'browser','path':'/','selector':'','text':'Revenue aggregation'}, print, lambda box: None, lambda *a, **k: None)
-          assert result['base']['matched'] is True
-          assert result['head']['matched'] is False
+          assert result['base']['observations']['matched'] is True
+          assert result['head']['observations']['matched'] is False
           assert all(all(side.values()) for side in result['security'].values())
           assert all(any(step.get('image') for step in result[side]['steps']) for side in ('base','head'))
           print("Verified real browser regression, screenshots and container isolation.")

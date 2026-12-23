@@ -2,7 +2,7 @@
 
 **Public beta · Run pull requests in disposable local sandboxes before you merge.**
 
-[Download the latest beta](https://github.com/rahul9908/MergeFlight/releases) · [Try the real demo pull request](https://github.com/rahul9908/mergeflight-pipeline-demo/pull/1)
+[Download the latest beta](https://github.com/rahul9908/mergeflight-review/releases) · [Try the real demo pull request](https://github.com/rahul9908/mergeflight-pipeline-demo/pull/1)
 
 
 Local GitHub pull-request verification workspace. Start with a real repository or PR URL. The application contains no bundled repositories, recordings or seeded reviews.

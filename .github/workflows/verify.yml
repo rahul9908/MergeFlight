@@ -18,3 +18,34 @@ jobs:
           python-version: '3.12'
       - run: python -m unittest discover -s tests -q
       - run: node --check studio/app.js
+  browser-demo:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Build browser runtime
+        run: docker build -t mergeflight-browser:3 -f runtime/Browser.Alpine.Dockerfile runtime
+      - name: Execute real demo PR checks
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python - <<'PY'
+          import tempfile
+          from engine.github import lookup, fetch
+          from engine.execution import run_pair
+          meta = lookup("https://github.com/rahul9908/mergeflight-pipeline-demo/pull/1")
+          assert meta['base'].startswith('17360760') and meta['head'].startswith('8fbcdf67')
+          with tempfile.TemporaryDirectory() as folder:
+              fetch(meta, folder)
+              result = run_pair(folder, meta, {'profile':'browser','path':'/','selector':'','text':'Revenue aggregation'}, print, lambda box: None, lambda *a, **k: None)
+          assert result['base']['matched'] is True
+          assert result['head']['matched'] is False
+          assert all(all(side.values()) for side in result['security'].values())
+          assert all(any(step.get('image') for step in result[side]['steps']) for side in ('base','head'))
+          print("Verified real browser regression, screenshots and container isolation.")
+          PY
+      - name: Check sandbox cleanup
+        run: test -z "$(docker ps -aq --filter label=app=mergeproof)"

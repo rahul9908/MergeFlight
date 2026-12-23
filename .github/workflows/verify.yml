@@ -27,7 +27,9 @@ jobs:
         with:
           python-version: '3.12'
       - name: Build browser runtime
-        run: docker build -t mergeflight-browser:3 -f runtime/Browser.Alpine.Dockerfile runtime
+        run: |
+          docker build -t mergeproof-python:3 -f runtime/Python.Alpine.Dockerfile runtime
+          docker build -t mergeflight-browser:3 -f runtime/Browser.Alpine.Dockerfile runtime
       - name: Execute real demo PR checks
         env:
           GH_TOKEN: ${{ github.token }}

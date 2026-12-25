@@ -146,14 +146,19 @@ def following_value(text_lines, label):
     return text_lines[positions[0] + 1]
 
 
+def metric_value(value):
+    """Use the same numeric display rules on both sides of the comparison."""
+    return bool(value and len(value) <= 42 and re.search(r"[0-9]", value)
+                and re.fullmatch(r"[-+]?[$€£]?[\d,.]+(?:\s?%)?", value))
+
+
 def candidates(base_text):
     """Only offer unique, short labels with observed numeric values to the model."""
     data = lines(base_text)
     found = []
     for i, label in enumerate(data[:-1]):
         value = data[i + 1]
-        if (3 <= len(label) <= 70 and len(value) <= 42 and
-                re.search(r"[0-9]", value) and re.fullmatch(r"[-+]?[$€£]?[\d,.]+(?:\s?%)?", value)
+        if (3 <= len(label) <= 70 and metric_value(value)
                 and not re.search(r"[\d\t]", label)
                 and following_value(data, label) == value):
             found.append({"id": len(found) + 1, "label": bounded(label, 70), "base": bounded(value, 42)})
@@ -175,6 +180,8 @@ def compare_selected(options, selected, base_text, head_text):
         item = by_id[i]
         old = following_value(original, item["label"])
         new = following_value(proposed, item["label"])
+        if not metric_value(new):
+            new = None
         status = "unverified" if old != item["base"] or old is None or new is None else (
             "passed" if old == new else "failed")
         checks.append({"label": item["label"], "base": old, "head": new,

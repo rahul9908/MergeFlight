@@ -1,6 +1,7 @@
 """Local installation and first-run checks. No project code runs here."""
 from pathlib import Path
 import argparse
+from review import docker_cmd
 import shutil
 import subprocess
 import sys
@@ -23,7 +24,7 @@ def doctor():
     tools={name:bool(shutil.which(name)) for name in ('git','gh','docker')}
     docker=tools['docker'] and run(['docker','info'],True,10)
     connected=tools['gh'] and run(['gh','auth','status','--hostname','github.com'],True,10)
-    images={tag:docker and run(['docker','image','inspect',tag],True,8) for tag,_ in RUNTIMES}
+    images={tag:docker and run(docker_cmd(None,'image','inspect',tag),True,8) for tag,_ in RUNTIMES}
     return {'tools':tools,'docker':docker,'connected':connected,'images':images}
 
 

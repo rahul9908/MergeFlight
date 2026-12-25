@@ -18,7 +18,13 @@ SOURCE_LIMIT = 64 * 1024 * 1024
 WORK = "/tmp/project"
 
 
+# Some Docker Desktop versions list short tags but only resolve canonical names.
+BUILTIN_TAGS = {IMAGE, "mergeproof-py:3", "mergeproof-node:4", "mergeflight-browser:3"}
+
+
 def docker_cmd(context,*args):
+    if len(args) >= 3 and args[:2] == ("image", "inspect") and args[2] in BUILTIN_TAGS:
+        args = (*args[:2], "docker.io/library/" + args[2], *args[3:])
     return ["docker",*(["--context",context] if context else []),*args]
 
 

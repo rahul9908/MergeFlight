@@ -1,6 +1,7 @@
-"""MergeProof local review controller. Run with python studio.py --open."""
+"""MergeFlight local review controller. Run with python studio.py --open."""
 from __future__ import annotations
 import argparse, concurrent.futures, datetime, json, mimetypes, os, secrets, subprocess, tempfile, threading,time,webbrowser,copy,hmac
+import re
 from pathlib import Path
 from http.server import BaseHTTPRequestHandler,ThreadingHTTPServer
 from urllib.parse import urlsplit
@@ -30,7 +31,6 @@ def validate(profile,data,meta):
         if not out['text'] or not out['path'].startswith('/') or out['path'].startswith('//') or '\\' in out['path']:
             raise ValueError('Use a local path starting with / and enter the text to look for.')
     if profile in ('custom','custom-browser'):
-        import re
         image=str(data.get('image','')).strip()
         if not re.fullmatch(r'[a-zA-Z0-9][a-zA-Z0-9._/@:-]{0,254}',image):
             raise ValueError('Enter a valid locally installed Docker image reference.')
@@ -270,16 +270,30 @@ class Handler(BaseHTTPRequestHandler):
         data=file.read_bytes().replace(b'__TOKEN__',self.desk().token.encode())
         self.reply(data,200,{'.html':'text/html','.css':'text/css','.svg':'image/svg+xml','.js':'text/javascript'}[file.suffix])
     def do_POST(self):
+        # Drain bounded bodies before early replies. Closing with unread bytes
+        # can reset the connection on Windows and discard the HTTP status.
+        lengths = self.headers.get_all('Content-Length', [])
+        if (self.headers.get('Transfer-Encoding') or len(lengths) != 1
+                or not re.fullmatch(r'[0-9]{1,5}', lengths[0])):
+            return self.reply({'error': 'Invalid request length'}, 400)
+        size = int(lengths[0])
+        if not 0 < size <= 10000:
+            return self.reply({'error': 'Invalid request length'}, 400)
+        body = self.rfile.read(size)
+        if len(body) != size:
+            return self.reply({'error': 'Incomplete request'}, 400)
+        return self.handle_post(body)
+
+    def handle_post(self, body):
         d=self.desk()
         if (self.headers.get('Host')!=urlsplit(self.server.origin).netloc or self.headers.get('Origin')!=self.server.origin
             or not hmac.compare_digest(self.headers.get('X-Studio','').encode('utf8'),d.token.encode('utf8'))
             or self.headers.get('Sec-Fetch-Site') not in (None,'same-origin')):return self.reply({},403)
         try:
-            n=int(self.headers.get('Content-Length',0))
-            if not self.path.startswith('/api/') or not 0<n<=10000:raise ValueError('Invalid request')
+            if not self.path.startswith('/api/'):raise ValueError('Invalid request')
             if self.headers.get('Content-Type','').split(';')[0].strip().lower()!='application/json':
                 return self.reply({'error':'JSON content type required'},415)
-            data=json.loads(self.rfile.read(n))
+            data=json.loads(body)
             if not isinstance(data,dict):raise ValueError('Expected a request object')
             out=d.call(self.path[5:],data)
         except (ValueError,RuntimeError) as e:return self.reply({'error':str(e)[:500]},400)

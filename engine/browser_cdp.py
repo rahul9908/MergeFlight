@@ -93,7 +93,7 @@ def review(cdp):
     match=wait_for(lambda:cdp.evaluate("!!document.body && document.body.innerText.includes("+json.dumps(cfg['text'])+")"),5)
     observations['matched']=bool(match)
     if match:observations['browser']=cfg['text']
-    if cfg.get('agent_model'):
+    if cfg.get('agent_model') or cfg.get('capture_metrics'):
         observations['visible_text'] = str(cdp.evaluate("document.body.innerText.slice(0,5000)") or "")[:5000]
     capture(cdp,'Check visible text' if match else 'Expected text was missing')
 

@@ -1,6 +1,7 @@
 name: Clean install verification
 on:
   workflow_dispatch:
+  pull_request:
   push:
     branches: [main]
 permissions:
@@ -49,5 +50,10 @@ jobs:
           assert all(any(step.get('image') for step in result[side]['steps']) for side in ('base','head'))
           print("Verified real browser regression, screenshots and container isolation.")
           PY
+      - name: Reproduce the split-invoice regression
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python -m examples.revenue
       - name: Check sandbox cleanup
+        if: always()
         run: test -z "$(docker ps -aq --filter label=app=mergeproof)"

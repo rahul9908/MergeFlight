@@ -183,7 +183,7 @@ class HostedHandler(Handler):
         if not self.desk():return self.redirect('/login')
         return super().do_GET()
 
-    def do_POST(self):
+    def handle_post(self, body):
         self._session_desk=None
         desk=self.desk()
         if not desk:return self.reply({'error':'Sign in again.'},401)
@@ -194,7 +194,7 @@ class HostedHandler(Handler):
             self.server.sessions.remove(cookie_value(self.headers,SESSION_NAME))
             self.response_cookie=cookie(SESSION_NAME,'',0)
             return self.reply({'ok':True})
-        return super().do_POST()
+        return super().handle_post(body)
 
 
 class HostedServer(ThreadingHTTPServer):
